@@ -65,7 +65,7 @@ const loginAdmin = async (req, res) => {
     const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
 
     const token = jwt.sign(
-      { sub: admin._id },
+      { sub: admin._id.toString() },
       process.env.JWT_SECRET,
       { expiresIn }
     );
@@ -101,10 +101,10 @@ const loginAdmin = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("[loginAdmin] Unexpected error:", error);
     res.status(500).json({
       success: false,
       message: "Login failed due to a server error",
-      error: error.message,
     });
   }
 };
@@ -112,12 +112,25 @@ const loginAdmin = async (req, res) => {
 // ---------------------------------------------------------------------------
 // Helper — converts a JWT expiry string (e.g. "7d", "24h", "60m") to
 // milliseconds for the cookie maxAge option.
-// Falls back to 7 days for any unrecognised format.
+//
+// Accepted format: a positive integer followed by s, m, h, or d.
+// Zero, negative values, floats, and unsupported units are all rejected.
+// Throws so the caller (loginAdmin) is forced to handle a misconfigured
+// JWT_EXPIRES_IN rather than silently issuing a mismatched cookie.
 // ---------------------------------------------------------------------------
 function parseExpiry(expiry) {
   const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
-  const match = String(expiry).match(/^(\d+)([smhd])$/);
-  if (!match) return 7 * 24 * 60 * 60 * 1000; // default 7 days
+
+  // Must be a positive integer (no leading zeros beyond "0" itself) + unit
+  const match = String(expiry).match(/^([1-9]\d*)([smhd])$/);
+
+  if (!match) {
+    throw new Error(
+      `Invalid JWT_EXPIRES_IN value: "${expiry}". ` +
+      "Use a positive integer followed by s, m, h, or d (e.g. \"7d\", \"24h\")."
+    );
+  }
+
   return parseInt(match[1], 10) * units[match[2]];
 }
 
