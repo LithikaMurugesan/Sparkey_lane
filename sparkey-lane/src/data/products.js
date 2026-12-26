@@ -33,7 +33,7 @@ export const products = [
   {
     id: 4,
     name: "Velvet Scrunchies",
-    category: "Hair Accessories",
+    category: "Scrunchies",
     collection: "scrunchies",
     image: "/product-scrunchies.jpg",
     description:

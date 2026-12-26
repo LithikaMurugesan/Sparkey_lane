@@ -1,71 +1,3 @@
-
-// import { BrowserRouter, Route, Routes } from "react-router-dom";
-
-// import About from "./components/About";
-// import FeaturedCollections from "./components/FeaturedCollections";
-// import Hero from "./components/Hero";
-// import Navbar from "./components/Navbar";
-// import Products from "./components/Products";
-// import WhyChooseUs from "./components/WhyChooseUs";
-// import Contacts from "./components/Contacts";
-// import Footer from "./components/Footer";
-
-// import ProductDetails from "./pages/ProductDetails";
-// import CollectionPage from "./pages/CollectionPage";
-
-// function HomePage() {
-//   return (
-//     <>
-//       <Navbar />
-//       <Hero />
-//       <FeaturedCollections />
-//       <Products />
-//       <WhyChooseUs />
-//       <About />
-//       <Contacts />
-//       <Footer />
-//     </>
-//   );
-// }
-
-// function App() {
-//   return (
-//     <BrowserRouter>
-//       <Routes>
-//         {/* Home page */}
-//         <Route path="/" element={<HomePage />} />
-
-//         {/* Collection details page */}
-//         <Route
-//           path="/collections/:slug"
-//           element={
-//             <>
-//               <Navbar />
-//               <CollectionPage />
-//               <Footer />
-//             </>
-//           }
-//         />
-
-//         {/* Individual product details page */}
-//         <Route
-//           path="/products/:id"
-//           element={
-//             <>
-//               <Navbar />
-//               <ProductDetails />
-//               <Footer />
-//             </>
-//           }
-//         />
-//       </Routes>
-//     </BrowserRouter>
-//   );
-// }
-
-// export default App;
-
-
 import { useEffect } from "react";
 import {
   BrowserRouter,
@@ -83,8 +15,9 @@ import WhyChooseUs from "./components/WhyChooseUs";
 import Contacts from "./components/Contacts";
 import Footer from "./components/Footer";
 
-import ProductDetails from "./pages/ProductDetails";
 import CollectionPage from "./pages/CollectionPage";
+import ProductDetails from "./pages/ProductDetails";
+import NotFound from "./pages/NotFound";
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -152,6 +85,9 @@ function App() {
             </>
           }
         />
+
+        {/* Catch-all: renders the 404 page for any unknown URL */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

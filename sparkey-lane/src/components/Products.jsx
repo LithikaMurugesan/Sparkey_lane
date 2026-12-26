@@ -23,6 +23,7 @@ const categories = [
   "Bracelets",
   "Hair Accessories",
   "Anklets",
+  "Scrunchies",
 ];
 
 const Products = () => {
