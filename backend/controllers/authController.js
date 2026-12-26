@@ -1,8 +1,8 @@
+const jwt = require("jsonwebtoken");
 const Admin = require("../models/Admin");
 
 // POST /api/auth/login
-// Validates admin credentials and returns a success response.
-// JWT generation will be added in Phase 4B.2 Part 2.
+// Validates admin credentials, issues a JWT in an HTTP-only cookie.
 const loginAdmin = async (req, res) => {
   const { email, password } = req.body;
 
@@ -19,6 +19,16 @@ const loginAdmin = async (req, res) => {
     return res.status(400).json({
       success: false,
       message: "Password is required",
+    });
+  }
+
+  // --- Guard: JWT_SECRET must be configured ---
+  // Never fall back to a hardcoded string — fail loudly instead.
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      success: false,
+      message: "Server configuration error",
     });
   }
 
@@ -50,9 +60,36 @@ const loginAdmin = async (req, res) => {
       });
     }
 
-    // --- Success ---
-    // Return only safe, non-sensitive fields.
-    // Password and hash are never included in the response.
+    // --- Generate JWT ---
+
+    const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
+
+    const token = jwt.sign(
+      { sub: admin._id },
+      process.env.JWT_SECRET,
+      { expiresIn }
+    );
+
+    // --- Set HTTP-only cookie ---
+    // The token is never sent in the JSON body — only via Set-Cookie.
+    // secure:true in production ensures the cookie travels over HTTPS only.
+
+    const isProduction = process.env.NODE_ENV === "production";
+
+    // maxAge in milliseconds — parse the expiresIn value to keep them in sync.
+    // Default: 7 days expressed in ms.
+    const maxAgeMs = parseExpiry(expiresIn);
+
+    res.cookie("adminToken", token, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      maxAge: maxAgeMs,
+    });
+
+    // --- Success response ---
+    // Only safe, non-sensitive fields are returned.
+    // The JWT is in the cookie, not in the JSON body.
 
     res.status(200).json({
       success: true,
@@ -71,5 +108,17 @@ const loginAdmin = async (req, res) => {
     });
   }
 };
+
+// ---------------------------------------------------------------------------
+// Helper — converts a JWT expiry string (e.g. "7d", "24h", "60m") to
+// milliseconds for the cookie maxAge option.
+// Falls back to 7 days for any unrecognised format.
+// ---------------------------------------------------------------------------
+function parseExpiry(expiry) {
+  const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
+  const match = String(expiry).match(/^(\d+)([smhd])$/);
+  if (!match) return 7 * 24 * 60 * 60 * 1000; // default 7 days
+  return parseInt(match[1], 10) * units[match[2]];
+}
 
 module.exports = { loginAdmin };
