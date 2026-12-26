@@ -7,11 +7,13 @@ const connectDB = require("./config/db");
 const productRoutes = require("./routes/productRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const enquiryRoutes = require("./routes/enquiryRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 // Register models so Mongoose knows about them from startup
 require("./models/Category");
 require("./models/Product");
 require("./models/Enquiry");
+require("./models/Admin");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -29,6 +31,7 @@ app.use(express.json());
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/enquiries", enquiryRoutes);
+app.use("/api/auth", authRoutes);
 
 // Home route
 app.get("/", (req, res) => {
