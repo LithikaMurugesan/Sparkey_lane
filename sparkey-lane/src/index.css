@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-brand-black: #0F0F0F;
+  --color-brand-dark: #1A1A1A;
+  --color-brand-white: #F5F5F0;
+  --color-brand-gold: #D4AF5A;
+  --color-brand-soft-gold: #E6C878;
+  --color-brand-muted: #A3A3A3;
+
+  --font-heading: "Playfair Display", serif;
+  --font-body: "Poppins", sans-serif;
+}
