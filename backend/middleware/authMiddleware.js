@@ -54,7 +54,7 @@ const protectAdmin = async (req, res, next) => {
 
   const adminId = payload.sub;
 
-  if (!adminId || !mongoose.Types.ObjectId.isValid(adminId)) {
+  if (typeof adminId !== "string" || !adminId || !mongoose.Types.ObjectId.isValid(adminId)) {
     return res.status(401).json({
       success: false,
       message: "Not authorised",
@@ -105,7 +105,13 @@ function parseCookie(cookieHeader, name) {
     .map((part) => part.trim().split("="))
     .find(([key]) => key === name);
 
-  return found ? decodeURIComponent(found[1]) : null;
+  if (!found) return null;
+
+  try {
+    return decodeURIComponent(found[1]);
+  } catch {
+    return null;
+  }
 }
 
 module.exports = { protectAdmin };
