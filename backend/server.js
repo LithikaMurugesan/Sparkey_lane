@@ -1,8 +1,17 @@
-
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 require("dotenv").config();
+
+const connectDB = require("./config/db");
+const productRoutes = require("./routes/productRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+const enquiryRoutes = require("./routes/enquiryRoutes");
+
+// Register models so Mongoose knows about them from startup
+require("./models/Category");
+require("./models/Product");
+require("./models/Enquiry");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,6 +24,11 @@ app.use(
 );
 
 app.use(express.json());
+
+// API routes
+app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/enquiries", enquiryRoutes);
 
 // Home route
 app.get("/", (req, res) => {
@@ -46,13 +60,7 @@ app.use((req, res) => {
 // Connect database and start server
 async function startServer() {
   try {
-    if (!process.env.MONGODB_URI) {
-      throw new Error("MONGODB_URI is missing in the .env file");
-    }
-
-    await mongoose.connect(process.env.MONGODB_URI);
-
-    console.log("MongoDB connected successfully!");
+    await connectDB();
 
     app.listen(PORT, () => {
       console.log(
