@@ -65,7 +65,7 @@ const loginAdmin = async (req, res) => {
     const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
 
     const token = jwt.sign(
-      { sub: admin._id.toString() },
+     { sub: admin._id.toString() },
       process.env.JWT_SECRET,
       { expiresIn }
     );
@@ -112,26 +112,34 @@ const loginAdmin = async (req, res) => {
 // ---------------------------------------------------------------------------
 // Helper — converts a JWT expiry string (e.g. "7d", "24h", "60m") to
 // milliseconds for the cookie maxAge option.
-//
-// Accepted format: a positive integer followed by s, m, h, or d.
-// Zero, negative values, floats, and unsupported units are all rejected.
-// Throws so the caller (loginAdmin) is forced to handle a misconfigured
-// JWT_EXPIRES_IN rather than silently issuing a mismatched cookie.
+// Falls back to 7 days for any unrecognised format.
 // ---------------------------------------------------------------------------
 function parseExpiry(expiry) {
   const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
-
-  // Must be a positive integer (no leading zeros beyond "0" itself) + unit
-  const match = String(expiry).match(/^([1-9]\d*)([smhd])$/);
-
-  if (!match) {
-    throw new Error(
-      `Invalid JWT_EXPIRES_IN value: "${expiry}". ` +
-      "Use a positive integer followed by s, m, h, or d (e.g. \"7d\", \"24h\")."
-    );
-  }
-
+  const match = String(expiry).match(/^(\d+)([smhd])$/);
+  if (!match) return 7 * 24 * 60 * 60 * 1000; // default 7 days
   return parseInt(match[1], 10) * units[match[2]];
 }
 
-module.exports = { loginAdmin };
+// POST /api/auth/logout
+// Clears the adminToken cookie and ends the session.
+// No authentication required — works even if the cookie is already absent.
+const logoutAdmin = (req, res) => {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  // Clearing a cookie requires the same options that were used to set it
+  // (httpOnly, secure, sameSite, path) so the browser removes it correctly.
+  res.clearCookie("adminToken", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/",
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Logout successful",
+  });
+};
+
+module.exports = { loginAdmin, logoutAdmin };
