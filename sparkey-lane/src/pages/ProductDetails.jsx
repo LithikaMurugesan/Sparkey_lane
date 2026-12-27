@@ -1,9 +1,10 @@
 
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { products } from "../data/products";
-const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
+import { getProductById } from "../services/productService";
 
+const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
 const WHATSAPP_NUMBER = "919342827474";
 
 function getWhatsAppUrl(product) {
@@ -16,12 +17,40 @@ function getWhatsAppUrl(product) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-
 function ProductDetails() {
   const { id } = useParams();
-  const product = products.find((item) => item.id === Number(id));
 
-  if (!product) {
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getProductById(id);
+        setProduct(data);
+      } catch (error) {
+        setError(error.message || "Unable to load product.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center bg-brand-black text-brand-muted">
+        Loading product...
+      </main>
+    );
+  }
+
+  if (error || !product) {
     return (
       <main className="flex min-h-[60vh] flex-col items-center justify-center bg-brand-black px-6 text-center text-brand-white">
         <h1 className="font-heading text-3xl text-brand-gold">
@@ -29,7 +58,7 @@ function ProductDetails() {
         </h1>
 
         <p className="mt-3 text-brand-muted">
-          This product may have been removed or the link may be incorrect.
+          {error || "This product may have been removed or the link may be incorrect."}
         </p>
 
         <Link

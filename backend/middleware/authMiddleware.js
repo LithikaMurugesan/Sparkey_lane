@@ -41,8 +41,9 @@ const protectAdmin = async (req, res, next) => {
   let payload;
 
   try {
-    payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (error) {
+payload = jwt.verify(token, process.env.JWT_SECRET, {
+  algorithms: ["HS256"],
+});  } catch (error) {
     // Covers JsonWebTokenError (bad signature), TokenExpiredError, etc.
     return res.status(401).json({
       success: false,
@@ -100,18 +101,19 @@ const protectAdmin = async (req, res, next) => {
 function parseCookie(cookieHeader, name) {
   if (!cookieHeader) return null;
 
-  const found = cookieHeader
+  const cookie = cookieHeader
     .split(";")
-    .map((part) => part.trim().split("="))
-    .find(([key]) => key === name);
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
 
-  if (!found) return null;
+  if (!cookie) return null;
+
+  const value = cookie.slice(name.length + 1);
 
   try {
-    return decodeURIComponent(found[1]);
+    return decodeURIComponent(value);
   } catch {
     return null;
   }
 }
-
 module.exports = { protectAdmin };

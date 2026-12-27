@@ -115,10 +115,27 @@ const loginAdmin = async (req, res) => {
 // Falls back to 7 days for any unrecognised format.
 // ---------------------------------------------------------------------------
 function parseExpiry(expiry) {
-  const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
-  const match = String(expiry).match(/^(\d+)([smhd])$/);
-  if (!match) return 7 * 24 * 60 * 60 * 1000; // default 7 days
-  return parseInt(match[1], 10) * units[match[2]];
+  const units = {
+    s: 1000,
+    m: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+  };
+
+  const match = String(expiry).trim().match(/^([1-9]\d*)([smhd])$/);
+
+  if (!match) {
+    throw new Error("Invalid JWT_EXPIRES_IN configuration");
+  }
+
+  const amount = Number(match[1]);
+  const maxAgeMs = amount * units[match[2]];
+
+  if (!Number.isSafeInteger(maxAgeMs)) {
+    throw new Error("JWT_EXPIRES_IN value is too large");
+  }
+
+  return maxAgeMs;
 }
 
 // POST /api/auth/logout

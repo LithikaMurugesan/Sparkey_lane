@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
-import { products } from "../data/products";
+import { getProducts } from "../services/productService";
 
 const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
 
@@ -27,8 +27,28 @@ const categories = [
 ];
 
 const Products = () => {
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedProduct, setSelectedProduct] = useState(null);
+const [products, setProducts] = useState([]);
+const [selectedCategory, setSelectedCategory] = useState("All");
+const [selectedProduct, setSelectedProduct] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getProducts();
+      setProducts(data);
+    } catch (error) {
+      setError(error.message || "Unable to load products.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchProducts();
+}, []);
 
   const filteredProducts =
     selectedCategory === "All"
@@ -108,66 +128,79 @@ const Products = () => {
         </div>
 
         {/* Product grid */}
-        <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-7">
-          {filteredProducts.map((product) => (
-            <article
-              key={product.id}
-              className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-brand-dark transition duration-300 hover:-translate-y-1 hover:border-brand-gold/40"
+{/* Loading state */}
+{loading && (
+  <p className="py-16 text-center font-body text-sm text-brand-muted">
+    Loading products...
+  </p>
+)}
+
+{/* Error state */}
+{!loading && error && (
+  <p className="py-16 text-center font-body text-sm text-red-400">
+    {error}
+  </p>
+)}
+
+{/* Product grid */}
+{!loading && !error && (
+  <>
+    <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-7">
+      {filteredProducts.map((product) => (
+        <article
+          key={product.id}
+          className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-brand-dark transition duration-300 hover:-translate-y-1 hover:border-brand-gold/40"
+        >
+          <button
+            type="button"
+            onClick={() => setSelectedProduct(product)}
+            aria-label={`View ${product.name}`}
+            className="relative block w-full overflow-hidden bg-[#202020] p-2 text-left sm:p-3"
+          >
+            <div className="flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#202020] sm:h-60 lg:h-64">
+              <img
+                src={product.image}
+                alt={product.name}
+                loading="lazy"
+                className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 sm:p-4"
+              />
+            </div>
+            <span className="absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-brand-dark/95 text-brand-gold">
+              <ArrowUpRight size={17} />
+            </span>
+          </button>
+
+          <div className="flex flex-1 flex-col p-3 sm:p-5">
+            <p className="font-body text-[10px] uppercase tracking-[0.15em] text-brand-gold sm:text-xs">
+              {product.category}
+            </p>
+            <h3 className="mt-2 min-h-[2.8rem] font-heading text-sm leading-6 text-brand-white sm:text-xl">
+              {product.name}
+            </h3>
+            <div className="my-3 h-px bg-white/10 sm:my-4" />
+            <p className="font-body text-[11px] text-brand-muted sm:text-sm">
+              Price on enquiry
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedProduct(product)}
+              className="mt-auto w-full rounded-lg border border-brand-gold/60 px-2 py-2.5 font-body text-xs font-medium text-brand-gold hover:bg-brand-gold hover:text-brand-black sm:mt-4 sm:py-3 sm:text-sm"
             >
-              {/* Product image */}
-              <button
-                type="button"
-                onClick={() => setSelectedProduct(product)}
-                aria-label={`View ${product.name}`}
-                className="relative block w-full overflow-hidden bg-[#202020] p-2 text-left sm:p-3"
-              >
-                <div className="flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#202020] sm:h-60 lg:h-64">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 sm:p-4"
-                  />
-                </div>
+              View Details
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
 
-                <span className="absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-brand-dark/95 text-brand-gold transition duration-300 group-hover:border-brand-gold group-hover:bg-brand-gold group-hover:text-brand-black">
-                  <ArrowUpRight size={17} />
-                </span>
-              </button>
+    {filteredProducts.length === 0 && (
+      <p className="py-16 text-center font-body text-sm text-brand-muted">
+        No products found in this category.
+      </p>
+    )}
+  </>
+)}
 
-              {/* Product information */}
-              <div className="flex flex-1 flex-col p-3 sm:p-5">
-                <p className="font-body text-[10px] uppercase tracking-[0.15em] text-brand-gold sm:text-xs sm:tracking-[0.2em]">
-                  {product.category}
-                </p>
-
-                <h3 className="mt-2 min-h-[2.8rem] font-heading text-sm leading-6 text-brand-white sm:min-h-0 sm:text-xl">
-                  {product.name}
-                </h3>
-
-                <div className="my-3 h-px bg-white/10 sm:my-4" />
-
-                <div className="flex min-h-9 items-center justify-between gap-2">
-                  <p className="font-body text-[11px] text-brand-muted sm:text-sm">
-                    Price on enquiry
-                  </p>
-
-                  <span aria-hidden="true" className="text-brand-gold">
-                    ✦
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedProduct(product)}
-                  className="mt-auto w-full rounded-lg border border-brand-gold/60 px-2 py-2.5 font-body text-xs font-medium text-brand-gold transition duration-300 hover:bg-brand-gold hover:text-brand-black sm:mt-4 sm:py-3 sm:text-sm"
-                >
-                  View Details
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
 
         {/* Empty state */}
         {filteredProducts.length === 0 && (
