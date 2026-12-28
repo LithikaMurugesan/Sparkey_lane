@@ -42,7 +42,8 @@ const categorySchema = new mongoose.Schema(
 );
 
 // Auto-generate slug from name before saving if slug is not set
-categorySchema.pre("validate", function (next) {
+
+categorySchema.pre("validate", function () {
   if (!this.slug && this.name) {
     this.slug = this.name
       .toLowerCase()
@@ -50,7 +51,7 @@ categorySchema.pre("validate", function (next) {
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-");
   }
-  next();
 });
+
 
 module.exports = mongoose.model("Category", categorySchema);

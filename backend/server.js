@@ -13,7 +13,7 @@ const categoryRoutes = require("./routes/categoryRoutes");
 const enquiryRoutes = require("./routes/enquiryRoutes");
 const authRoutes = require("./routes/authRoutes");
 const adminProductRoutes = require("./routes/adminProductRoutes");
-
+const adminCategoryRoutes = require("./routes/adminCategoryRoutes");
 // Register Mongoose models
 require("./models/Category");
 require("./models/Product");
@@ -40,7 +40,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/products", adminProductRoutes);
-
+app.use("/api/admin/categories", adminCategoryRoutes);
 // Home route
 app.get("/", (req, res) => {
   res.status(200).json({
