@@ -32,6 +32,13 @@ function AdminCategories() {
     slug: "",
     description: "",
   });
+  const generateSlug = (name) => {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+};
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -137,10 +144,10 @@ function AdminCategories() {
       setSaving(true);
 
       const categoryData = {
-        name: formData.name.trim(),
-        slug: formData.slug.trim(),
-        description: formData.description.trim(),
-      };
+  name: formData.name.trim(),
+  slug: formData.slug.trim() || generateSlug(formData.name),
+  description: formData.description.trim(),
+};
 
       if (editingCategoryId) {
         await updateAdminCategory(
