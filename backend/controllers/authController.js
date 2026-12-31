@@ -83,8 +83,7 @@ const loginAdmin = async (req, res) => {
     res.cookie("adminToken", token, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: "lax",
-      maxAge: maxAgeMs,
+sameSite: isProduction ? "none" : "lax",      maxAge: maxAgeMs,
     });
 
     // --- Success response ---
@@ -149,8 +148,7 @@ const logoutAdmin = (req, res) => {
   res.clearCookie("adminToken", {
     httpOnly: true,
     secure: isProduction,
-    sameSite: "lax",
-    path: "/",
+sameSite: isProduction ? "none" : "lax",    path: "/",
   });
 
   res.status(200).json({
