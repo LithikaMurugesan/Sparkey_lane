@@ -1,10 +1,14 @@
-import { useEffect } from "react";
+
+import { useEffect, useState, useCallback } from "react";
 import {
   BrowserRouter,
   Route,
   Routes,
   useLocation,
+  Navigate,
 } from "react-router-dom";
+
+import LoadingScreen from "./components/LoadingScreen";
 
 import About from "./components/About";
 import FeaturedCollections from "./components/FeaturedCollections";
@@ -19,6 +23,13 @@ import CollectionPage from "./pages/CollectionPage";
 import ProductDetails from "./pages/ProductDetails";
 import NotFound from "./pages/NotFound";
 
+import AdminAuthProvider from "./context/AdminAuthContext.jsx";
+import { useAdminAuth } from "./context/useAdminAuth";
+import BusinessSettingsProvider from "./context/BusinessSettingsContext.jsx";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
+
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
 
@@ -27,7 +38,6 @@ function ScrollToHash() {
 
     const sectionId = decodeURIComponent(hash.slice(1));
 
-    // Wait for the new route to render before finding the section.
     const frame = requestAnimationFrame(() => {
       document.getElementById(sectionId)?.scrollIntoView({
         behavior: "smooth",
@@ -56,9 +66,51 @@ function HomePage() {
   );
 }
 
-function App() {
+function AdminLoginRoute() {
+  const { admin, loading } = useAdminAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Checking admin session...
+      </div>
+    );
+  }
+
+  if (admin) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return <AdminLogin />;
+}
+
+function AppRoutes() {
+  const location = useLocation();
+
+  const [showLoading, setShowLoading] = useState(() => {
+  const path = location.pathname;
+
+  const isCustomerPage =
+    path === "/" ||
+    path.startsWith("/collections/") ||
+    path.startsWith("/products/");
+
   return (
-    <BrowserRouter>
+    isCustomerPage &&
+    sessionStorage.getItem("sparkeylane-loading-shown") !== "true"
+  );
+});
+
+  const handleLoadingComplete = useCallback(() => {
+    setShowLoading(false);
+  }, []);
+
+  return (
+    <>
+      {showLoading && (
+        <LoadingScreen onComplete={handleLoadingComplete} />
+      )}
+
       <ScrollToHash />
 
       <Routes>
@@ -86,10 +138,27 @@ function App() {
           }
         />
 
-        {/* Catch-all: renders the 404 page for any unknown URL */}
+        <Route path="/admin/login" element={<AdminLoginRoute />} />
+
+        <Route element={<ProtectedAdminRoute />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Route>
+
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </BrowserRouter>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <AdminAuthProvider>
+      <BusinessSettingsProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </BusinessSettingsProvider>
+    </AdminAuthProvider>
   );
 }
 

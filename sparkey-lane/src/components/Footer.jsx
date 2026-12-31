@@ -1,9 +1,10 @@
 
 import { ArrowUpRight } from "lucide-react";
-
-const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
+import { useBusinessSettings } from "../context/useBusinessSettings";
 
 function Footer() {
+  const { settings } = useBusinessSettings();
+
   return (
     <footer className="border-t border-white/10 bg-brand-black px-4 py-10 text-brand-white sm:px-6">
       <div className="mx-auto max-w-7xl">
@@ -43,7 +44,7 @@ function Footer() {
             </nav>
 
             <a
-              href={INSTAGRAM_URL}
+              href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-5 inline-flex items-center gap-2 font-body text-sm text-brand-gold transition hover:text-brand-soft-gold"

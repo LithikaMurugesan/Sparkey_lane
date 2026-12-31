@@ -1,5 +1,7 @@
 
-const API_BASE_URL = "/api";
+import { API_ORIGIN } from "./apiConfig";
+
+const API_BASE_URL = `${API_ORIGIN}/api`;
 
 export const getProducts = async () => {
   const response = await fetch(`${API_BASE_URL}/products`);

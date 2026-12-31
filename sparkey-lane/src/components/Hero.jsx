@@ -1,15 +1,17 @@
-import { Link } from "react-router-dom";
 
-const WHATSAPP_NUMBER = "919342827474";
+import { Link } from "react-router-dom";
+import { useBusinessSettings } from "../context/useBusinessSettings";
 
 const Hero = () => {
+  const { settings } = useBusinessSettings();
+
   return (
     <section id="home" className="bg-brand-black px-6 py-16 text-brand-white">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 md:grid-cols-2">
         {/* Hero Content */}
         <div className="text-center md:text-left">
           <p className="mb-4 font-body text-sm tracking-wider text-brand-gold md:text-base">
-            HANDMADE • CUSTOM • ELEGANT
+            HANDMADE â€¢ CUSTOM â€¢ ELEGANT
           </p>
 
           <h1 className="mb-6 font-heading text-4xl font-semibold text-brand-gold md:text-6xl">
@@ -30,7 +32,7 @@ const Hero = () => {
             </Link>
 
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              href={`https://wa.me/${settings.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-lg bg-green-600 px-6 py-3 text-center font-medium text-white transition hover:bg-green-700"

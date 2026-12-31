@@ -2,18 +2,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { getProducts } from "../services/productService";
-
-const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
-
-// Confirm this number privately before publishing.
-// Include country code and digits only, without + or spaces.
-const WHATSAPP_NUMBER = "919342827474";
-
-const getWhatsAppUrl = (product) => {
-  const message = `Hi SparkeyLane! I'm interested in ${product.name}. Could you share the price and availability?`;
-
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-};
+import { useBusinessSettings } from "../context/useBusinessSettings";
 
 const categories = [
   "All",
@@ -27,28 +16,37 @@ const categories = [
 ];
 
 const Products = () => {
-const [products, setProducts] = useState([]);
-const [selectedCategory, setSelectedCategory] = useState("All");
-const [selectedProduct, setSelectedProduct] = useState(null);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
-useEffect(() => {
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  const { settings } = useBusinessSettings();
 
-      const data = await getProducts();
-      setProducts(data);
-    } catch (error) {
-      setError(error.message || "Unable to load products.");
-    } finally {
-      setLoading(false);
-    }
+  const [products, setProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const getWhatsAppUrl = (product) => {
+    const message = `Hi SparkeyLane! I'm interested in ${product.name}. Could you share the price and availability?`;
+
+    return `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`;
   };
 
-  fetchProducts();
-}, []);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getProducts();
+        setProducts(data);
+      } catch (error) {
+        setError(error.message || "Unable to load products.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const filteredProducts =
     selectedCategory === "All"
@@ -79,7 +77,6 @@ useEffect(() => {
       className="bg-brand-black px-4 py-20 text-brand-white sm:px-6 lg:py-24"
     >
       <div className="mx-auto max-w-7xl">
-        {/* Section heading */}
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex items-center justify-center gap-3">
             <span className="h-px w-8 bg-brand-gold" />
@@ -101,7 +98,6 @@ useEffect(() => {
           </p>
         </div>
 
-        {/* Category filters */}
         <div
           className="mt-10 flex gap-2 overflow-x-auto pb-3 sm:flex-wrap sm:justify-center"
           aria-label="Filter products by category"
@@ -127,89 +123,81 @@ useEffect(() => {
           })}
         </div>
 
-        {/* Product grid */}
-{/* Loading state */}
-{loading && (
-  <p className="py-16 text-center font-body text-sm text-brand-muted">
-    Loading products...
-  </p>
-)}
-
-{/* Error state */}
-{!loading && error && (
-  <p className="py-16 text-center font-body text-sm text-red-400">
-    {error}
-  </p>
-)}
-
-{/* Product grid */}
-{!loading && !error && (
-  <>
-    <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-7">
-      {filteredProducts.map((product) => (
-        <article
-          key={product.id}
-          className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-brand-dark transition duration-300 hover:-translate-y-1 hover:border-brand-gold/40"
-        >
-          <button
-            type="button"
-            onClick={() => setSelectedProduct(product)}
-            aria-label={`View ${product.name}`}
-            className="relative block w-full overflow-hidden bg-[#202020] p-2 text-left sm:p-3"
-          >
-            <div className="flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#202020] sm:h-60 lg:h-64">
-              <img
-                src={product.image}
-                alt={product.name}
-                loading="lazy"
-                className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 sm:p-4"
-              />
-            </div>
-            <span className="absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-brand-dark/95 text-brand-gold">
-              <ArrowUpRight size={17} />
-            </span>
-          </button>
-
-          <div className="flex flex-1 flex-col p-3 sm:p-5">
-            <p className="font-body text-[10px] uppercase tracking-[0.15em] text-brand-gold sm:text-xs">
-              {product.category}
-            </p>
-            <h3 className="mt-2 min-h-[2.8rem] font-heading text-sm leading-6 text-brand-white sm:text-xl">
-              {product.name}
-            </h3>
-            <div className="my-3 h-px bg-white/10 sm:my-4" />
-            <p className="font-body text-[11px] text-brand-muted sm:text-sm">
-              Price on enquiry
-            </p>
-            <button
-              type="button"
-              onClick={() => setSelectedProduct(product)}
-              className="mt-auto w-full rounded-lg border border-brand-gold/60 px-2 py-2.5 font-body text-xs font-medium text-brand-gold hover:bg-brand-gold hover:text-brand-black sm:mt-4 sm:py-3 sm:text-sm"
-            >
-              View Details
-            </button>
-          </div>
-        </article>
-      ))}
-    </div>
-
-    {filteredProducts.length === 0 && (
-      <p className="py-16 text-center font-body text-sm text-brand-muted">
-        No products found in this category.
-      </p>
-    )}
-  </>
-)}
-
-
-        {/* Empty state */}
-        {filteredProducts.length === 0 && (
+        {loading && (
           <p className="py-16 text-center font-body text-sm text-brand-muted">
-            No products found in this category.
+            Loading products...
           </p>
         )}
 
-        {/* Product details popup */}
+        {!loading && error && (
+          <p className="py-16 text-center font-body text-sm text-red-400">
+            {error}
+          </p>
+        )}
+
+        {!loading && !error && (
+          <>
+            <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-7">
+              {filteredProducts.map((product) => (
+                <article
+                  key={product.id}
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-brand-dark transition duration-300 hover:-translate-y-1 hover:border-brand-gold/40"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                    aria-label={`View ${product.name}`}
+                    className="relative block w-full overflow-hidden bg-[#202020] p-2 text-left sm:p-3"
+                  >
+                    <div className="flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#202020] sm:h-60 lg:h-64">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                        className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105 sm:p-4"
+                      />
+                    </div>
+
+                    <span className="absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-brand-dark/95 text-brand-gold">
+                      <ArrowUpRight size={17} />
+                    </span>
+                  </button>
+
+                  <div className="flex flex-1 flex-col p-3 sm:p-5">
+                    <p className="font-body text-[10px] uppercase tracking-[0.15em] text-brand-gold sm:text-xs">
+                      {product.category}
+                    </p>
+
+                    <h3 className="mt-2 min-h-[2.8rem] font-heading text-sm leading-6 text-brand-white sm:text-xl">
+                      {product.name}
+                    </h3>
+
+                    <div className="my-3 h-px bg-white/10 sm:my-4" />
+
+                    <p className="font-body text-[11px] text-brand-muted sm:text-sm">
+                      Price on enquiry
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProduct(product)}
+                      className="mt-auto w-full rounded-lg border border-brand-gold/60 px-2 py-2.5 font-body text-xs font-medium text-brand-gold hover:bg-brand-gold hover:text-brand-black sm:mt-4 sm:py-3 sm:text-sm"
+                    >
+                      View Details
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {filteredProducts.length === 0 && (
+              <p className="py-16 text-center font-body text-sm text-brand-muted">
+                No products found in this category.
+              </p>
+            )}
+          </>
+        )}
+
         {selectedProduct && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6"
@@ -232,7 +220,6 @@ useEffect(() => {
               </button>
 
               <div className="grid md:grid-cols-2">
-                {/* Popup image */}
                 <div className="flex min-h-64 items-center justify-center bg-[#202020] p-5 sm:p-8 md:min-h-[480px]">
                   <img
                     src={selectedProduct.image}
@@ -241,7 +228,6 @@ useEffect(() => {
                   />
                 </div>
 
-                {/* Popup details */}
                 <div className="flex flex-col justify-center p-5 sm:p-8 md:p-10">
                   <p className="font-body text-xs uppercase tracking-[0.25em] text-brand-gold">
                     {selectedProduct.category}
@@ -284,7 +270,7 @@ useEffect(() => {
                   </a>
 
                   <a
-                    href={INSTAGRAM_URL}
+                    href={settings.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-brand-gold px-5 py-3.5 font-body text-sm font-semibold text-brand-black transition hover:bg-brand-soft-gold"

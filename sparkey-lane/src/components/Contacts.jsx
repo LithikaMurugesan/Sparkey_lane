@@ -1,8 +1,10 @@
-import { ArrowUpRight } from "lucide-react";
 
-const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
+import { ArrowUpRight } from "lucide-react";
+import { useBusinessSettings } from "../context/useBusinessSettings";
 
 function Contact() {
+  const { settings } = useBusinessSettings();
+
   return (
     <section
       id="contact"
@@ -24,7 +26,7 @@ function Contact() {
           </p>
 
           <a
-            href={INSTAGRAM_URL}
+            href={settings.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-8 inline-flex items-center justify-center gap-3 rounded-full bg-brand-gold px-6 py-3.5 font-body text-sm font-semibold text-brand-black transition hover:bg-brand-soft-gold"

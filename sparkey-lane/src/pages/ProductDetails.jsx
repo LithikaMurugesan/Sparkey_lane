@@ -1,28 +1,44 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  MessageSquare,
+  X,
+} from "lucide-react";
+
 import { getProductById } from "../services/productService";
-
-const INSTAGRAM_URL = "https://www.instagram.com/SPARKEY.LANE/";
-const WHATSAPP_NUMBER = "919342827474";
-
-function getWhatsAppUrl(product) {
-  const message = [
-    "Hi SparkeyLane!",
-    `I'm interested in: ${product.name}.`,
-    "Could you please share the price and availability?",
-  ].join(" ");
-
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-}
+import { submitEnquiry } from "../services/enquiryService";
+import { useBusinessSettings } from "../context/useBusinessSettings";
 
 function ProductDetails() {
   const { id } = useParams();
+  const { settings } = useBusinessSettings();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [showEnquiryForm, setShowEnquiryForm] = useState(false);
+  const [formData, setFormData] = useState({
+    customerName: "",
+    contactNumber: "",
+    message: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [enquiryError, setEnquiryError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const getWhatsAppUrl = (currentProduct) => {
+    const message = [
+      "Hi SparkeyLane!",
+      `I'm interested in: ${currentProduct.name}.`,
+      "Could you please share the price and availability?",
+    ].join(" ");
+
+    return `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  };
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -42,6 +58,57 @@ function ProductDetails() {
     fetchProduct();
   }, [id]);
 
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleEnquirySubmit = async (event) => {
+    event.preventDefault();
+
+    setEnquiryError("");
+    setSuccessMessage("");
+
+    if (!formData.customerName.trim()) {
+      setEnquiryError("Please enter your name.");
+      return;
+    }
+
+    if (!formData.message.trim()) {
+      setEnquiryError("Please enter your message.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      await submitEnquiry({
+        customerName: formData.customerName.trim(),
+        contactNumber: formData.contactNumber.trim(),
+        message: formData.message.trim(),
+        product: product.id,
+      });
+
+      setSuccessMessage("Your enquiry has been submitted successfully!");
+
+      setFormData({
+        customerName: "",
+        contactNumber: "",
+        message: "",
+      });
+    } catch (error) {
+      setEnquiryError(
+        error.message || "Unable to submit your enquiry. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (loading) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-brand-black text-brand-muted">
@@ -58,7 +125,8 @@ function ProductDetails() {
         </h1>
 
         <p className="mt-3 text-brand-muted">
-          {error || "This product may have been removed or the link may be incorrect."}
+          {error ||
+            "This product may have been removed or the link may be incorrect."}
         </p>
 
         <Link
@@ -131,7 +199,7 @@ function ProductDetails() {
             </a>
 
             <a
-              href={INSTAGRAM_URL}
+              href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-full border border-brand-gold px-6 py-4 font-medium text-brand-gold transition hover:bg-brand-gold hover:text-brand-black sm:w-fit"
@@ -139,6 +207,115 @@ function ProductDetails() {
               Enquire on Instagram
               <ArrowUpRight size={19} />
             </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowEnquiryForm((previous) => !previous);
+                setEnquiryError("");
+                setSuccessMessage("");
+              }}
+              className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-full border border-brand-gold px-6 py-4 font-medium text-brand-gold transition hover:bg-brand-gold hover:text-brand-black sm:w-fit"
+            >
+              <MessageSquare size={19} />
+              {showEnquiryForm ? "Close Enquiry Form" : "Send an Enquiry"}
+              {showEnquiryForm ? <X size={19} /> : null}
+            </button>
+
+            {showEnquiryForm && (
+              <form
+                onSubmit={handleEnquirySubmit}
+                className="mt-8 space-y-5 rounded-xl border border-brand-gold/30 bg-brand-dark p-5 sm:p-6"
+              >
+                <div>
+                  <h2 className="font-heading text-2xl text-brand-gold">
+                    Send an Enquiry
+                  </h2>
+                  <p className="mt-2 text-sm text-brand-muted">
+                    Ask us anything about {product.name}.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="customerName"
+                    className="mb-2 block text-sm text-brand-white"
+                  >
+                    Your Name *
+                  </label>
+                  <input
+                    id="customerName"
+                    name="customerName"
+                    type="text"
+                    maxLength={100}
+                    required
+                    value={formData.customerName}
+                    onChange={handleInputChange}
+                    placeholder="Enter your name"
+                    className="w-full rounded-lg border border-brand-gold/30 bg-brand-black px-4 py-3 text-brand-white outline-none focus:border-brand-gold"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contactNumber"
+                    className="mb-2 block text-sm text-brand-white"
+                  >
+                    WhatsApp / Contact Number
+                  </label>
+                  <input
+                    id="contactNumber"
+                    name="contactNumber"
+                    type="tel"
+                    maxLength={20}
+                    value={formData.contactNumber}
+                    onChange={handleInputChange}
+                    placeholder="Enter your contact number"
+                    className="w-full rounded-lg border border-brand-gold/30 bg-brand-black px-4 py-3 text-brand-white outline-none focus:border-brand-gold"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="message"
+                    className="mb-2 block text-sm text-brand-white"
+                  >
+                    Your Message *
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={4}
+                    maxLength={2000}
+                    required
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    placeholder="Write your enquiry here..."
+                    className="w-full resize-y rounded-lg border border-brand-gold/30 bg-brand-black px-4 py-3 text-brand-white outline-none focus:border-brand-gold"
+                  />
+                </div>
+
+                {enquiryError && (
+                  <p role="alert" className="text-sm text-red-400">
+                    {enquiryError}
+                  </p>
+                )}
+
+                {successMessage && (
+                  <p role="status" className="text-sm text-green-400">
+                    {successMessage}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-full bg-brand-gold px-6 py-3 font-semibold text-brand-black transition hover:bg-brand-gold/90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting ? "Submitting..." : "Submit Enquiry"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
