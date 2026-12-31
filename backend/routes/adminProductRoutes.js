@@ -8,6 +8,8 @@ const {
   validateImageContent,
 } = require("../middleware/uploadMiddleware");
 
+const validateOrigin = require("../middleware/validateOrigin");
+
 const {
   getAdminProducts,
   createProduct,
@@ -16,12 +18,13 @@ const {
   updateProductStatus,
 } = require("../controllers/adminProductController");
 
-// All routes in this file require admin authentication.
+// All routes require admin authentication.
 router.use(protectAdmin);
 
 // POST /api/admin/products
 router.post(
   "/",
+  validateOrigin,
   upload.single("image"),
   validateImageContent,
   createProduct
@@ -30,16 +33,25 @@ router.post(
 // PUT /api/admin/products/:id
 router.put(
   "/:id",
+  validateOrigin,
   upload.single("image"),
   validateImageContent,
   updateProduct
 );
 
 // PATCH /api/admin/products/:id/status
-router.patch("/:id/status", updateProductStatus);
+router.patch(
+  "/:id/status",
+  validateOrigin,
+  updateProductStatus
+);
 
 // DELETE /api/admin/products/:id
-router.delete("/:id", deleteProduct);
+router.delete(
+  "/:id",
+  validateOrigin,
+  deleteProduct
+);
 
 // GET /api/admin/products
 router.get("/", getAdminProducts);

@@ -4,9 +4,9 @@ const router = express.Router();
 
 const { loginAdmin, logoutAdmin } = require("../controllers/authController");
 const { protectAdmin } = require("../middleware/authMiddleware");
-
+const validateOrigin = require("../middleware/validateOrigin");
 // POST /api/auth/login
-router.post("/login", loginAdmin);
+router.post("/login", validateOrigin, loginAdmin);
 
 // GET /api/auth/me
 // Returns the currently authenticated admin.
@@ -18,6 +18,6 @@ router.get("/me", protectAdmin, (req, res) => {
 });
 
 // POST /api/auth/logout
-router.post("/logout", logoutAdmin);
+router.post("/logout", validateOrigin, logoutAdmin);
 
 module.exports = router;

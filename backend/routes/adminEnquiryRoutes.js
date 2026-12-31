@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const { protectAdmin } = require("../middleware/authMiddleware");
+const validateOrigin = require("../middleware/validateOrigin");
 
 const {
   getAdminEnquiries,
@@ -16,6 +17,10 @@ router.use(protectAdmin);
 router.get("/", getAdminEnquiries);
 
 // PATCH /api/admin/enquiries/:id/status
-router.patch("/:id/status", updateEnquiryStatus);
+router.patch(
+  "/:id/status",
+  validateOrigin,
+  updateEnquiryStatus
+);
 
 module.exports = router;
