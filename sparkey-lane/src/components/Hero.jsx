@@ -11,7 +11,7 @@ const Hero = () => {
         {/* Hero Content */}
         <div className="text-center md:text-left">
           <p className="mb-4 font-body text-sm tracking-wider text-brand-gold md:text-base">
-            HANDMADE â€¢ CUSTOM â€¢ ELEGANT
+            HANDMADE {"\u2022"} CUSTOM {"\u2022"} ELEGANT
           </p>
 
           <h1 className="mb-6 font-heading text-4xl font-semibold text-brand-gold md:text-6xl">
