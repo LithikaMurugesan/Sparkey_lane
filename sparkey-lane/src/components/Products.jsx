@@ -73,9 +73,10 @@ const Products = () => {
 
   return (
     <section
-      id="products"
-      className="bg-brand-black px-4 py-20 text-brand-white sm:px-6 lg:py-24"
-    >
+  id="products"
+  data-products-loaded={loading ? "false" : "true"}
+  className="bg-brand-black px-4 py-20 text-brand-white sm:px-6 lg:py-24"
+>
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex items-center justify-center gap-3">

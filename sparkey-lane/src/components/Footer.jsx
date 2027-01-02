@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useBusinessSettings } from "../context/useBusinessSettings";
 
@@ -10,12 +11,12 @@ function Footer() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <a
-              href="#home"
+            <Link
+              to="/#home"
               className="font-heading text-2xl tracking-wide"
             >
               SPARKEY <span className="text-brand-gold">LANE</span>
-            </a>
+            </Link>
 
             <p className="mt-3 max-w-sm font-body text-sm leading-6 text-brand-muted">
               Little details, beautiful designs, and accessories that make
@@ -29,18 +30,33 @@ function Footer() {
             </p>
 
             <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-3 font-body text-sm text-brand-muted">
-              <a href="#home" className="transition hover:text-brand-gold">
+              <Link
+                to="/#home"
+                className="transition hover:text-brand-gold"
+              >
                 Home
-              </a>
-              <a href="#products" className="transition hover:text-brand-gold">
+              </Link>
+
+              <Link
+                to="/#products"
+                className="transition hover:text-brand-gold"
+              >
                 Products
-              </a>
-              <a href="#about" className="transition hover:text-brand-gold">
+              </Link>
+
+              <Link
+                to="/#about"
+                className="transition hover:text-brand-gold"
+              >
                 About
-              </a>
-              <a href="#contact" className="transition hover:text-brand-gold">
+              </Link>
+
+              <Link
+                to="/#contact"
+                className="transition hover:text-brand-gold"
+              >
                 Contact
-              </a>
+              </Link>
             </nav>
 
             <a
